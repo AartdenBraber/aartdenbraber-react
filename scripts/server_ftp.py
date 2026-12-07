@@ -91,7 +91,9 @@ def _open_tls(host, poort):
     ftp.connect(host, poort, timeout=30)
     try:
         ftp.auth()
-    except (ftplib.all_errors, ssl.SSLError) as fout:
+    # ftplib.all_errors is zelf een tuple, en een tuple in een tuple geeft hier
+    # een TypeError. ssl.SSLError valt onder OSError en zit er dus al in.
+    except ftplib.all_errors as fout:
         print(
             "\nTLS met de server lukte niet: " + str(fout) + "\n"
             "Gestopt voor het inloggen, dus het wachtwoord is niet verstuurd.",
