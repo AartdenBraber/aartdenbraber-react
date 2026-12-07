@@ -26,7 +26,7 @@
 declare(strict_types=1);
 
 /** Maak een nieuwe met `python scripts/server_statistiek.py --nieuwe-sleutel`. Leeg zet lezen uit. */
-const ST_LEESSLEUTEL_SHA256 = '2cecc0360fb8678b1548036ad1e8fdc04043e93424ed816d2d510220c6c8f7b1';
+const ST_LEESSLEUTEL_SHA256 = '058190ca513601a32c918fed29008ec866092ac3c1fac1b46c9ad1b4cfa82db3';
 
 const ST_MAX_VERZOEK_BYTES = 2048;
 const ST_MAX_DAGBESTAND_BYTES = 5 * 1024 * 1024;
