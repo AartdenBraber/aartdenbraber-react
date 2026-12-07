@@ -135,8 +135,14 @@ jobs:
           titel="nu.nl-push: al $DREMPEL_DAGEN dagen geen nieuwe meldingen"
           datum() { TZ=Europe/Amsterdam date -d "@$1" '+%-d-%-m-%Y %H:%M'; }
 
+          # Alleen als het script zelf zegt dat er onlangs iets verstuurd is,
+          # mag een open issue dicht. Een mislukte run weet dat niet: op
+          # 7 december 2026 sloot die het issue ten onrechte, omdat de vorige
+          # run wel geslaagd was maar al 12 dagen niets nieuws had verstuurd.
+          mag_sluiten=nee
           if [ "$UITKOMST" = success ] && [ -n "$LAATSTE" ]; then
             sinds="$LAATSTE"
+            mag_sluiten=ja
             reden="nu-push.php draait wel, maar heeft sinds $(datum "$sinds") geen nieuw artikel meer verstuurd. Misschien levert nu-meest-gelezen.php niets nieuws meer op (is de pagina van nu.nl veranderd?), of lukt het versturen naar ntfy niet. Kijk in /home/aartdenbraber/nu-push.log."
           else
             # Het script is nu niet bereikt of gaf geen tijd terug. Dan telt
@@ -167,7 +173,7 @@ jobs:
           Gezien in $RUN_URL. Dit issue gaat vanzelf dicht zodra er weer een nieuw artikel verstuurd is."
               echo "::warning::$titel. Er is een issue geopend."
             fi
-          elif [ -n "$open" ]; then
+          elif [ -n "$open" ] && [ "$mag_sluiten" = ja ]; then
             gh issue close "$open" --repo "$GITHUB_REPOSITORY" \
               --comment "Er gaan weer meldingen uit: het laatste nieuwe artikel kwam op $(datum "$sinds"). Gezien in $RUN_URL."
             echo "Issue #$open gesloten."
