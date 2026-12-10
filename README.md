@@ -437,3 +437,40 @@ zodat een typefout in die variabele niet in een andere map gaat schrijven.
 
 Wil je vooraf zien wat er gaat gebeuren, start de workflow dan met de hand en
 zet **Proefrit** aan.
+
+## NU.nl-meldingen
+
+De pushmeldingen met het meest gelezen nieuws van NU.nl (de ntfy-app op Aarts
+telefoon) komen niet uit deze repo. Sinds 10 december 2026 zit het zo in
+elkaar:
+
+| Wat | Waar |
+| --- | --- |
+| Feed: haalt nu.nl/meest-gelezen op en maakt er RSS van | `public_html/rss/nu-meest-gelezen.php` op deze server (AXC) |
+| Script dat nieuwe artikelen naar ntfy.sh stuurt | `/home/norushde/nu-push/nu-push.php` op Junda (web83.junda.nl) |
+| Cron die dat script elk kwartier start | crontab van `norushde` op Junda (`crontab -l`) |
+| Log, één regel per run | `/home/norushde/nu-push/nu-push.log` op Junda |
+| Welke artikelen al verstuurd zijn | `/home/norushde/nu-push/nu-push-gezien.json` op Junda |
+
+Komen er geen meldingen, kijk dan eerst in het log op Junda:
+
+```bash
+ssh norushdecaf-junda tail -n 20 nu-push/nu-push.log
+```
+
+- `ok, 0 verstuurd` zonder meer: er stond niets nieuws in de feed.
+- `ok, 0 verstuurd; mislukt: ...`: ntfy.sh nam het bericht niet aan. De
+  statusregel van ntfy.sh staat erachter.
+- `feed niet leesbaar`: de feed op aartdenbraber.nl gaf geen geldige RSS.
+  Open de feed in de browser.
+- Geen nieuwe regels: de cron draait niet. Kijk met `crontab -l`.
+
+Tot 10 december riep de workflow `nu-push.yml` in deze repo elk kwartier
+`public_html/rss/nu-push.php` op deze server aan, want cron staat uit bij AXC.
+Vanaf ongeveer 19 november kwam er vanaf deze server niets meer aan bij
+ntfy.sh: het log in `/home/aartdenbraber/nu-push.log` zei bij elke run
+`ok, 0 verstuurd`, terwijl er nieuwe artikelen in de feed stonden. Daarom is
+het versturen naar Junda verhuisd en is de workflow weg. De feed kan niet mee:
+NU.nl geeft Junda een 403. Het oude `nu-push.php` op deze server doet niets
+meer zolang niemand het aanroept, en de secret `NU_PUSH_SLEUTEL` wordt niet
+meer gebruikt.
